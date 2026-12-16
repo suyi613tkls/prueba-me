@@ -767,9 +767,9 @@ body {
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center 35%;   /* si hay que recortar, que se vea más la parte de arriba (las caras) */
-    border: 3px solid var(--crema-clara);
-    border-radius: 14px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    border: 8px solid #111;
+    border-radius: 6px;
+        box-shadow: 0 0 0 2px var(--crema-clara), 0 6px 16px rgba(0, 0, 0, 0.35);
     transform: translate(-50%, -50%);
     transition: transform 0.5s ease, opacity 0.5s ease;
     pointer-events: none;     /* para que no se pueda arrastrar la foto sola */
