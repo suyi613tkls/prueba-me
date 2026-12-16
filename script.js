@@ -257,12 +257,12 @@ const parejasMensaje = document.querySelector("#parejas-mensaje");
 
 // las fotos que salen en las cartas, cada una va dos veces
 const fotosParejas = [
-    "suyisenderismo.jpeg",
-    "suyibeso.jpg",
-    "suyifeli.jpg",
-    "suyimiedo.jpeg",
-    "suyitusudadera.jpeg",
-    "suyiojopez.jpeg",
+    "grupo.jpg",
+    "gato-mine.jpg",
+    "luffygracia.jpg",
+    "narutogracia.jpg",
+    "satoru-gojo.jpg",
+    "zoro.jpg",
 ];
 
 let primeraCarta = null;      // la carta que está girada esperando pareja
