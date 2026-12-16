@@ -167,18 +167,10 @@ const modalContenido = document.querySelector("#modal-contenido");
 const modalCerrar = document.querySelector("#modal-cerrar");
 
 // las fotos del carrusel, salen en este orden
-const fotosCarrusel = [
-    "suyisenderismo.jpeg",
-    "suyibeso.jpg",
-    "suyifeli.jpg",
-    "suyimiedo.jpeg",
-    "suyitusudadera.jpeg",
-    "suyiojopez.jpeg",
-    "suyicamuflaje.jpeg",
-    "suyifuckingoff.jpeg",
-    "suyirisa.jpeg",
-    "suyiromeria.jpeg",
-];
+const fotosCarrusel = [];
+for (let i = 1; i <= 24; i++) {
+    fotosCarrusel.push("fotos-carrusel/" + i + ".JPEG");
+}
 
 // lo que se ve dentro de cada remedio
 const contenidos = {
