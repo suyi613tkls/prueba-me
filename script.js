@@ -109,6 +109,7 @@ const mensajesBateria = [
     "ves como si que recargan",
     "seguro que ya lo vas notando, 50% es un montón",
     "casi casi… queda poco",
+    "solo falta un botecito, venga venga",
     "batería al 100%, jssjsjs, ya puedes con todo y más, te quiero",
 ];
 
@@ -165,6 +166,20 @@ const modal = document.querySelector("#modal");
 const modalContenido = document.querySelector("#modal-contenido");
 const modalCerrar = document.querySelector("#modal-cerrar");
 
+// las fotos del carrusel, salen en este orden
+const fotosCarrusel = [
+    "suyisenderismo.jpeg",
+    "suyibeso.jpg",
+    "suyifeli.jpg",
+    "suyimiedo.jpeg",
+    "suyitusudadera.jpeg",
+    "suyiojopez.jpeg",
+    "suyicamuflaje.jpeg",
+    "suyifuckingoff.jpeg",
+    "suyirisa.jpeg",
+    "suyiromeria.jpeg",
+];
+
 // lo que se ve dentro de cada remedio
 const contenidos = {
     audio: `
@@ -203,11 +218,28 @@ const contenidos = {
         </p>
         <h3>💌</h3>
     `,
+
+    carrusel: `
+        <h3>desliza, que hay más 👉</h3>
+        <div class="carrusel">
+            <div class="carrusel-ventana">
+                <div class="carrusel-pista" id="carrusel-pista">
+                    ${fotosCarrusel.map((foto) => `<img src="${foto}" alt="Foto de Suyi">`).join("")}
+                </div>
+            </div>
+            <button class="carrusel-flecha carrusel-prev" id="carrusel-prev" aria-label="Foto anterior">‹</button>
+            <button class="carrusel-flecha carrusel-next" id="carrusel-next" aria-label="Foto siguiente">›</button>
+        </div>
+        <div class="carrusel-puntos" id="carrusel-puntos"></div>
+    `,
 };
 
 function abrirModal(nombre) {
     modalContenido.innerHTML = contenidos[nombre];
     modal.classList.remove("oculta");
+
+    // el carrusel hay que arrancarlo cada vez que se abre, porque la ventana se vacía al cerrar
+    if (nombre === "carrusel") iniciarCarrusel();
 }
 
 function cerrarModal() {
@@ -247,6 +279,75 @@ document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
 
 
 /* =========================================
+   el carrusel de fotos, vive dentro de la ventana modal
+   ========================================= */
+let carruselPos = 0;   // en qué foto está ahora
+
+// mueve el carrusel a la foto número i (si te pasas por un lado, vuelve por el otro)
+function carruselIrA(i) {
+    const pista = document.querySelector("#carrusel-pista");
+    if (!pista) return;     // si el carrusel no está abierto no hago nada
+
+    const total = fotosCarrusel.length;
+    carruselPos = (i + total) % total;
+    pista.style.transform = "translateX(-" + carruselPos * 100 + "%)";
+
+    // se marca el puntito de la foto actual
+    document.querySelectorAll(".carrusel-punto").forEach((punto, n) => {
+        punto.classList.toggle("activo", n === carruselPos);
+    });
+}
+
+function iniciarCarrusel() {
+    const puntos = document.querySelector("#carrusel-puntos");
+    const ventana = document.querySelector(".carrusel-ventana");
+
+    // un puntito por foto, y al pulsarlo va a esa foto
+    fotosCarrusel.forEach((foto, i) => {
+        const punto = document.createElement("button");
+        punto.classList.add("carrusel-punto");
+        punto.setAttribute("aria-label", "Foto " + (i + 1));
+        punto.addEventListener("click", () => carruselIrA(i));
+        puntos.appendChild(punto);
+    });
+
+    // las flechas
+    document.querySelector("#carrusel-prev").addEventListener("click", () => carruselIrA(carruselPos - 1));
+    document.querySelector("#carrusel-next").addEventListener("click", () => carruselIrA(carruselPos + 1));
+
+    // deslizar con el dedo (o arrastrando con el ratón)
+    let inicioX = null;
+
+    ventana.addEventListener("pointerdown", (e) => {
+        inicioX = e.clientX;
+        ventana.setPointerCapture(e.pointerId);
+    });
+
+    ventana.addEventListener("pointerup", (e) => {
+        if (inicioX === null) return;
+
+        const diferencia = e.clientX - inicioX;
+        if (Math.abs(diferencia) > 40) {                         // menos de 40px no cuenta como deslizar
+            carruselIrA(carruselPos + (diferencia < 0 ? 1 : -1));  // hacia la izquierda = siguiente foto
+        }
+        inicioX = null;
+    });
+
+    ventana.addEventListener("pointercancel", () => {
+        inicioX = null;
+    });
+
+    carruselIrA(0);
+}
+
+// flechas del teclado
+document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") carruselIrA(carruselPos + 1);
+    if (e.key === "ArrowLeft") carruselIrA(carruselPos - 1);
+});
+
+
+/* =========================================
    minijuegos, de momento solo las parejas
    ========================================= */
 const juegosMenu = document.querySelector("#juegos-menu");
@@ -257,12 +358,12 @@ const parejasMensaje = document.querySelector("#parejas-mensaje");
 
 // las fotos que salen en las cartas, cada una va dos veces
 const fotosParejas = [
-    "grupo.jpg",
-    "gato-mine.jpg",
-    "luffygracia.jpg",
-    "narutogracia.jpg",
-    "satoru-gojo.jpg",
-    "zoro.jpg",
+    "suyisenderismo.jpeg",
+    "suyibeso.jpg",
+    "suyifeli.jpg",
+    "suyimiedo.jpeg",
+    "suyitusudadera.jpeg",
+    "suyiojopez.jpeg",
 ];
 
 let primeraCarta = null;      // la carta que está girada esperando pareja

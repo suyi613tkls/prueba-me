@@ -307,6 +307,13 @@ body {
     gap: 14px;
 }
 
+/* si hay un número impar de botes, el último se queda solo y lo centro */
+.tarjeta:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 7px);   /* lo mismo que miden los demás (7px es la mitad del gap de 14px) */
+}
+
 /* el frasco entero, que sigue siendo un botón */
 .tarjeta {
     position: relative;
@@ -725,6 +732,91 @@ body {
     width: 100%;
     border-radius: 8px;
     object-fit: cover;
+}
+
+
+/* =========================================
+   carrusel de fotos, dentro de la ventanita
+   ========================================= */
+.carrusel {
+    position: relative;       /* para colocar las flechas encima de las fotos */
+}
+
+.carrusel-ventana {
+    overflow: hidden;         /* esconde las fotos que no toca ver */
+    border-radius: 12px;
+    touch-action: pan-y;      /* el scroll vertical sigue funcionando, el de los lados lo llevo yo */
+    user-select: none;        /* sin esto, al arrastrar con el ratón se selecciona algo y el navegador cancela el gesto */
+    -webkit-user-select: none;
+}
+
+/* la fila con todas las fotos, se mueve a los lados con translateX */
+.carrusel-pista {
+    display: flex;
+    transition: transform 0.4s ease;
+}
+
+.carrusel-pista img {
+    flex: 0 0 100%;           /* cada foto ocupa justo el ancho de la ventana */
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: 60vh;
+    object-fit: cover;
+    object-position: center 35%;   /* si hay que recortar, que se vea más la parte de arriba (las caras) */
+    pointer-events: none;     /* para que no se pueda arrastrar la foto sola */
+    user-select: none;
+}
+
+.carrusel-flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    padding: 0 0 3px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 248, 230, 0.85);
+    color: var(--verde-oscuro);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.carrusel-prev {
+    left: 8px;
+}
+
+.carrusel-next {
+    right: 8px;
+}
+
+/* los puntitos de abajo */
+.carrusel-puntos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.carrusel-punto {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--verde-sobre);
+    opacity: 0.4;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.carrusel-punto.activo {
+    background: var(--verde);
+    opacity: 1;
+    transform: scale(1.3);
 }
 
 
