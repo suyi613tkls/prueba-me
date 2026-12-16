@@ -168,7 +168,7 @@ const modalCerrar = document.querySelector("#modal-cerrar");
 
 // las fotos del carrusel, salen en este orden
 const fotosCarrusel = [];
-for (let i = 1; i <= 24; i++) {
+for (let i = 1; i <= 28; i++) {
     fotosCarrusel.push("fotos-carrusel/" + i + ".JPEG");
 }
 
