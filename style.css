@@ -743,34 +743,43 @@ body {
 }
 
 .carrusel-ventana {
-    overflow: hidden;         /* esconde las fotos que no toca ver */
+    overflow: hidden;         /* esconde lo que se sale por los lados */
     border-radius: 12px;
+    background: linear-gradient(135deg, var(--menta), var(--lila));
     touch-action: pan-y;      /* el scroll vertical sigue funcionando, el de los lados lo llevo yo */
     user-select: none;        /* sin esto, al arrastrar con el ratón se selecciona algo y el navegador cancela el gesto */
     -webkit-user-select: none;
 }
 
-/* la fila con todas las fotos, se mueve a los lados con translateX */
+/* el escenario donde se colocan todas las fotos una encima de otra */
 .carrusel-pista {
-    display: flex;
-    transition: transform 0.4s ease;
+    position: relative;
+    height: min(380px, 52vh);
+    perspective: 700px;       /* para que el giro de las fotos de los lados tenga profundidad */
 }
 
+/* cada foto, el JS le pone el transform, la opacidad y el z-index según lo lejos que esté */
 .carrusel-pista img {
-    flex: 0 0 100%;           /* cada foto ocupa justo el ancho de la ventana */
-    width: 100%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 88%;
     aspect-ratio: 4 / 5;
-    max-height: 60vh;
     object-fit: cover;
     object-position: center 35%;   /* si hay que recortar, que se vea más la parte de arriba (las caras) */
+    border: 3px solid var(--crema-clara);
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+    transition: transform 0.5s ease, opacity 0.5s ease;
     pointer-events: none;     /* para que no se pueda arrastrar la foto sola */
-    user-select: none;
 }
 
 .carrusel-flecha {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
+    z-index: 20;              /* por encima de las fotos */
     width: 36px;
     height: 36px;
     padding: 0 0 3px;
@@ -792,31 +801,39 @@ body {
     right: 8px;
 }
 
-/* los puntitos de abajo */
-.carrusel-puntos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
+/* el contador de abajo (3 / 24) y la ayudita */
+.carrusel-contador {
     margin-top: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
 }
 
-.carrusel-punto {
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--verde-sobre);
-    opacity: 0.4;
-    cursor: pointer;
-    transition: transform 0.2s, opacity 0.2s;
+.carrusel-ayuda {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.75;
 }
 
-.carrusel-punto.activo {
-    background: var(--verde);
-    opacity: 1;
-    transform: scale(1.3);
+/* los corazones que salen al cambiar de foto, los crea el JS */
+.corazon-volando {
+    position: fixed;
+    z-index: 20000;           /* por encima de la ventanita modal */
+    pointer-events: none;
+    animation: subir 1.4s ease-out both;   /* both: así no se ven antes de empezar */
+}
+
+@keyframes subir {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.4);
+    }
+    15% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--vaiven), -170px) scale(1.2) rotate(var(--giro));
+    }
 }
 
 

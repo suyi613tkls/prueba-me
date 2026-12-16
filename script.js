@@ -222,7 +222,8 @@ const contenidos = {
             <button class="carrusel-flecha carrusel-prev" id="carrusel-prev" aria-label="Foto anterior">‹</button>
             <button class="carrusel-flecha carrusel-next" id="carrusel-next" aria-label="Foto siguiente">›</button>
         </div>
-        <div class="carrusel-puntos" id="carrusel-puntos"></div>
+        <div class="carrusel-contador" id="carrusel-contador"></div>
+        <p class="carrusel-ayuda">toca la foto del medio 💚</p>
     `,
 };
 
@@ -276,38 +277,71 @@ document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
 let carruselPos = 0;   // en qué foto está ahora
 
 // mueve el carrusel a la foto número i (si te pasas por un lado, vuelve por el otro)
-function carruselIrA(i) {
+function carruselIrA(i, conCorazones = true) {
     const pista = document.querySelector("#carrusel-pista");
     if (!pista) return;     // si el carrusel no está abierto no hago nada
 
     const total = fotosCarrusel.length;
+    const anterior = carruselPos;
     carruselPos = (i + total) % total;
-    pista.style.transform = "translateX(-" + carruselPos * 100 + "%)";
 
-    // se marca el puntito de la foto actual
-    document.querySelectorAll(".carrusel-punto").forEach((punto, n) => {
-        punto.classList.toggle("activo", n === carruselPos);
+    // cada foto se coloca según lo lejos que está de la actual (0 = la del centro)
+    pista.querySelectorAll("img").forEach((foto, n) => {
+        let d = n - carruselPos;
+        if (d > total / 2) d -= total;      // si le queda más cerca dando la vuelta, cuento por el otro lado
+        if (d < -total / 2) d += total;
+
+        const lejos = Math.min(Math.abs(d), 3);   // de la 3 en adelante todas se apilan igual
+        const lado = Math.sign(d);                // -1 izquierda, 0 centro, 1 derecha
+
+        foto.style.transform = "translate(" + (-50 + lado * lejos * 55) + "%, -50%) rotateY(" + (-lado * lejos * 35) + "deg) scale(" + (1 - lejos * 0.15) + ")";
+        foto.style.opacity = lejos > 2 ? 0 : 1 - lejos * 0.25;
+        foto.style.zIndex = 10 - lejos;           // la del centro por encima de las demás
     });
+
+    document.querySelector("#carrusel-contador").textContent = (carruselPos + 1) + " / " + total;
+
+    // corazones cada vez que cambia de foto
+    if (conCorazones && carruselPos !== anterior) lanzarCorazones(6);
+}
+
+// los corazones que salen volando
+const emojisCorazones = ["💚", "💜", "🤍", "💖"];
+
+function lanzarCorazones(cantidad) {
+    const ventana = document.querySelector(".carrusel-ventana");
+    if (!ventana) return;
+    const caja = ventana.getBoundingClientRect();   // dónde está la ventana en la pantalla
+
+    for (let i = 0; i < cantidad; i++) {
+        const cora = document.createElement("span");
+        cora.classList.add("corazon-volando");
+        cora.textContent = emojisCorazones[Math.floor(Math.random() * emojisCorazones.length)];
+
+        // salen de la parte de abajo de la foto, repartidos a lo ancho
+        cora.style.left = caja.left + caja.width * (0.2 + Math.random() * 0.6) + "px";
+        cora.style.top = caja.top + caja.height * 0.75 + "px";
+        cora.style.fontSize = 1.2 + Math.random() * 1.2 + "rem";
+        cora.style.animationDuration = 1.1 + Math.random() * 0.8 + "s";
+        cora.style.animationDelay = Math.random() * 0.25 + "s";
+        cora.style.setProperty("--vaiven", (Math.random() * 120 - 60) + "px");
+        cora.style.setProperty("--giro", (Math.random() * 60 - 30) + "deg");
+
+        // al terminar lo borro, como con el confeti
+        cora.addEventListener("animationend", () => cora.remove());
+
+        document.body.appendChild(cora);
+    }
 }
 
 function iniciarCarrusel() {
-    const puntos = document.querySelector("#carrusel-puntos");
     const ventana = document.querySelector(".carrusel-ventana");
-
-    // un puntito por foto, y al pulsarlo va a esa foto
-    fotosCarrusel.forEach((foto, i) => {
-        const punto = document.createElement("button");
-        punto.classList.add("carrusel-punto");
-        punto.setAttribute("aria-label", "Foto " + (i + 1));
-        punto.addEventListener("click", () => carruselIrA(i));
-        puntos.appendChild(punto);
-    });
 
     // las flechas
     document.querySelector("#carrusel-prev").addEventListener("click", () => carruselIrA(carruselPos - 1));
     document.querySelector("#carrusel-next").addEventListener("click", () => carruselIrA(carruselPos + 1));
 
-    // deslizar con el dedo (o arrastrando con el ratón)
+    // deslizar con el dedo (o arrastrando con el ratón), y también los toques
     let inicioX = null;
 
     ventana.addEventListener("pointerdown", (e) => {
@@ -319,17 +353,27 @@ function iniciarCarrusel() {
         if (inicioX === null) return;
 
         const diferencia = e.clientX - inicioX;
-        if (Math.abs(diferencia) > 40) {                         // menos de 40px no cuenta como deslizar
-            carruselIrA(carruselPos + (diferencia < 0 ? 1 : -1));  // hacia la izquierda = siguiente foto
-        }
         inicioX = null;
+
+        // si ha deslizado más de 40px cambia de foto (hacia la izquierda = siguiente)
+        if (Math.abs(diferencia) > 40) {
+            carruselIrA(carruselPos + (diferencia < 0 ? 1 : -1));
+            return;
+        }
+
+        // si no, ha sido un toque: a los lados cambia de foto y en el centro salen corazones
+        const caja = ventana.getBoundingClientRect();
+        const x = (e.clientX - caja.left) / caja.width;    // 0 = borde izquierdo, 1 = borde derecho
+        if (x < 0.25) carruselIrA(carruselPos - 1);
+        else if (x > 0.75) carruselIrA(carruselPos + 1);
+        else lanzarCorazones(10);
     });
 
     ventana.addEventListener("pointercancel", () => {
         inicioX = null;
     });
 
-    carruselIrA(0);
+    carruselIrA(0, false);   // la primera foto, sin corazones
 }
 
 // flechas del teclado
