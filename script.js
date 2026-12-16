@@ -400,6 +400,8 @@ const fotosParejas = [
     "narutogracia.jpg",
     "satoru-gojo.jpg",
     "zoro.jpg",
+    "todo-aoi.jpg",
+    "martillo.JPEG",
 ];
 
 let primeraCarta = null;      // la carta que está girada esperando pareja
