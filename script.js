@@ -212,7 +212,7 @@ const contenidos = {
     `,
 
     carrusel: `
-        <h3>desliza, que hay más 👉</h3>
+        <h3>q lindootess</h3>
         <div class="carrusel">
             <div class="carrusel-ventana">
                 <div class="carrusel-pista" id="carrusel-pista">
