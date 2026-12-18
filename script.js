@@ -502,3 +502,299 @@ document.querySelector("#volver-menu").addEventListener("click", () => {
 });
 
 document.querySelector("#parejas-reiniciar").addEventListener("click", empezarParejas);
+
+/* =========================================
+   el crucigrama, el segundo minijuego
+   ========================================= */
+// cada palabra lleva: dónde empieza (fila y col, contando desde 0), hacia dónde va (h = horizontal, v = vertical) y su pista
+// ojo, van en mayúsculas, sin tildes y sin ñ, y si cambias una palabra hay que recolocar todas para que se sigan cruzando
+const palabrasCrucigrama = [
+    { palabra: "SUYI",     fila: 0, col: 0, dir: "h", pista: "la que ha hecho esta página 😙" },
+    { palabra: "SOBRE",    fila: 0, col: 0, dir: "v", pista: "se abre al entrar a la página ✉️" },
+    { palabra: "CORAZON",  fila: 0, col: 8, dir: "v", pista: "late dentro del sobre 💚" },
+    { palabra: "CANCION",  fila: 1, col: 6, dir: "v", pista: "la que suena en uno de los botecitos 🎵" },
+    { palabra: "BATERIA",  fila: 2, col: 0, dir: "h", pista: "se va cargando al abrir los botecitos 🔋" },
+    { palabra: "REMEDIO",  fila: 2, col: 4, dir: "v", pista: "lo que te doy cuando no estoy cerca" },
+    { palabra: "BOTECITO", fila: 5, col: 1, dir: "h", pista: "el frasquito donde viven los remedios" },
+    { palabra: "AUDIO",    fila: 8, col: 0, dir: "h", pista: "el que tiene mucho potencial 🔊" },
+];
+
+const juegoCrucigrama = document.querySelector("#juego-crucigrama");
+const cruciTablero = document.querySelector("#cruci-tablero");
+const cruciPistaActual = document.querySelector("#cruci-pista-actual");
+const cruciPistasH = document.querySelector("#cruci-pistas-h");
+const cruciPistasV = document.querySelector("#cruci-pistas-v");
+const cruciMensaje = document.querySelector("#cruci-mensaje");
+
+let cruciCeldas = [];       // cruciCeldas[fila][col] = la casilla (o null si ahí no hay nada)
+let cruciActiva = null;     // la casilla donde está escribiendo: { fila, col, dir }
+let cruciGanado = false;    // para que el confeti salga una sola vez
+
+function empezarCrucigrama() {
+    cruciTablero.innerHTML = "";
+    cruciPistasH.innerHTML = "";
+    cruciPistasV.innerHTML = "";
+    cruciMensaje.textContent = "";
+    cruciTablero.classList.remove("completo");
+    cruciGanado = false;
+    cruciActiva = null;
+
+    // cuántas filas y columnas hacen falta para que quepan todas las palabras
+    let filas = 0;
+    let cols = 0;
+    palabrasCrucigrama.forEach((p) => {
+        filas = Math.max(filas, p.fila + (p.dir === "v" ? p.palabra.length : 1));
+        cols = Math.max(cols, p.col + (p.dir === "h" ? p.palabra.length : 1));
+    });
+    cruciTablero.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+
+    // tablero vacío, y luego meto cada letra de cada palabra en su casilla
+    cruciCeldas = Array.from({ length: filas }, () => Array(cols).fill(null));
+
+    palabrasCrucigrama.forEach((p, i) => {
+        for (let k = 0; k < p.palabra.length; k++) {
+            const f = p.fila + (p.dir === "v" ? k : 0);
+            const c = p.col + (p.dir === "h" ? k : 0);
+
+            if (!cruciCeldas[f][c]) {
+                cruciCeldas[f][c] = { letra: p.palabra[k], num: 0, palabras: { h: null, v: null }, caja: null, input: null };
+            }
+            cruciCeldas[f][c].palabras[p.dir] = i;   // esta casilla es de la palabra i en esa dirección
+        }
+    });
+
+    // numero las casillas donde empieza alguna palabra (de arriba a abajo y de izquierda a derecha)
+    let numero = 0;
+    for (let f = 0; f < filas; f++) {
+        for (let c = 0; c < cols; c++) {
+            const empiezan = palabrasCrucigrama.filter((p) => p.fila === f && p.col === c);
+            if (empiezan.length === 0) continue;
+
+            numero++;
+            cruciCeldas[f][c].num = numero;
+            empiezan.forEach((p) => { p.num = numero; });
+        }
+    }
+
+    // dibujo el tablero, con un hueco vacío donde no hay letra
+    for (let f = 0; f < filas; f++) {
+        for (let c = 0; c < cols; c++) {
+            const celda = cruciCeldas[f][c];
+
+            if (!celda) {
+                const hueco = document.createElement("div");
+                hueco.classList.add("cruci-hueco");
+                cruciTablero.appendChild(hueco);
+                continue;
+            }
+
+            const caja = document.createElement("div");
+            caja.classList.add("cruci-celda");
+            if (celda.num) caja.innerHTML = '<span class="cruci-num">' + celda.num + "</span>";
+
+            const input = document.createElement("input");
+            input.type = "text";
+            input.autocomplete = "off";
+            input.autocapitalize = "characters";
+            input.spellcheck = false;
+            input.setAttribute("aria-label", "Fila " + (f + 1) + ", columna " + (c + 1));
+
+            input.addEventListener("focus", () => alEnfocar(f, c));
+            input.addEventListener("input", () => alEscribir(f, c));
+            input.addEventListener("keydown", (e) => alPulsarTecla(e, f, c));
+
+            celda.caja = caja;
+            celda.input = input;
+            caja.appendChild(input);
+            cruciTablero.appendChild(caja);
+        }
+    }
+
+    // las listas de pistas, ordenadas por número
+    palabrasCrucigrama
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => a.p.num - b.p.num)
+        .forEach(({ p, i }) => {
+            const li = document.createElement("li");
+            li.dataset.palabra = i;
+            li.innerHTML = "<button><strong>" + p.num + "</strong> " + p.pista + "</button>";
+            li.querySelector("button").addEventListener("click", () => irAPalabra(i));
+            (p.dir === "h" ? cruciPistasH : cruciPistasV).appendChild(li);
+        });
+
+    // dejo preparada la primera pista, sin enfocar para que en el móvil no salte el teclado
+    const primera = palabrasCrucigrama[0];
+    activarCelda(primera.fila, primera.col, primera.dir, false);
+}
+
+// las casillas (fila y col) de la palabra número i
+function casillasDe(i) {
+    const p = palabrasCrucigrama[i];
+    const lista = [];
+    for (let k = 0; k < p.palabra.length; k++) {
+        lista.push({ f: p.fila + (p.dir === "v" ? k : 0), c: p.col + (p.dir === "h" ? k : 0) });
+    }
+    return lista;
+}
+
+// marca la casilla activa, su palabra entera y su pista
+function pintarActiva() {
+    cruciCeldas.forEach((fila) => fila.forEach((celda) => {
+        if (celda) celda.caja.classList.remove("en-palabra", "activa");
+    }));
+    document.querySelectorAll(".cruci-pistas li").forEach((li) => li.classList.remove("activa"));
+    if (!cruciActiva) return;
+
+    const celda = cruciCeldas[cruciActiva.fila][cruciActiva.col];
+    const i = celda.palabras[cruciActiva.dir];
+    const p = palabrasCrucigrama[i];
+
+    casillasDe(i).forEach(({ f, c }) => cruciCeldas[f][c].caja.classList.add("en-palabra"));
+    celda.caja.classList.add("activa");
+    document.querySelector('.cruci-pistas li[data-palabra="' + i + '"]').classList.add("activa");
+    cruciPistaActual.textContent = p.num + (p.dir === "h" ? " ➡️ " : " ⬇️ ") + p.pista;
+}
+
+// pone la casilla (f, c) como activa y, si quiero, el cursor dentro
+function activarCelda(f, c, dir, enfocar = true) {
+    const celda = cruciCeldas[f][c];
+
+    // si no me dicen la dirección, intento seguir con la que llevaba (y si ahí no hay palabra, la otra)
+    if (!dir) {
+        const preferida = cruciActiva ? cruciActiva.dir : "h";
+        dir = celda.palabras[preferida] !== null ? preferida : (preferida === "h" ? "v" : "h");
+    }
+
+    cruciActiva = { fila: f, col: c, dir: dir };
+    pintarActiva();
+    if (enfocar && document.activeElement !== celda.input) celda.input.focus();
+}
+
+// avanza (paso = 1) o retrocede (paso = -1) una casilla dentro de la palabra, devuelve si se ha podido
+function moverEnPalabra(paso) {
+    const { fila, col, dir } = cruciActiva;
+    const f = fila + (dir === "v" ? paso : 0);
+    const c = col + (dir === "h" ? paso : 0);
+
+    const actual = cruciCeldas[fila][col];
+    const siguiente = cruciCeldas[f] && cruciCeldas[f][c];
+
+    // solo me muevo si la casilla de al lado es de la misma palabra
+    if (siguiente && siguiente.palabras[dir] === actual.palabras[dir]) {
+        activarCelda(f, c, dir);
+        return true;
+    }
+    return false;
+}
+
+// al pulsar una casilla (o llegar con el tabulador)
+function alEnfocar(f, c) {
+    const celda = cruciCeldas[f][c];
+    const yaActiva = cruciActiva && cruciActiva.fila === f && cruciActiva.col === c;
+
+    if (!yaActiva) activarCelda(f, c);
+    celda.input.select();    // así lo que escribas sustituye a lo que había
+}
+
+function alEscribir(f, c) {
+    const celda = cruciCeldas[f][c];
+
+    // me quedo solo con la última letra escrita, en mayúscula y sin tilde
+    const letra = celda.input.value
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase().replace(/[^A-Z]/g, "")
+        .slice(-1);
+
+    celda.input.value = letra;
+    celda.caja.classList.remove("mal");
+
+    if (letra) moverEnPalabra(1);
+    comprobarVictoria();
+}
+
+function alPulsarTecla(e, f, c) {
+    const celda = cruciCeldas[f][c];
+
+    if (e.key === "Backspace" && celda.input.value === "") {
+        // si ya está vacía, retrocede y borra la anterior
+        e.preventDefault();
+        if (moverEnPalabra(-1)) {
+            const anterior = cruciCeldas[cruciActiva.fila][cruciActiva.col];
+            anterior.input.value = "";
+            anterior.caja.classList.remove("mal");
+        }
+    } else if (e.key.startsWith("Arrow")) {
+        // con las flechas del teclado te mueves de casilla en casilla
+        e.preventDefault();
+        const df = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        const dc = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        const vecina = cruciCeldas[f + df] && cruciCeldas[f + df][c + dc];
+        if (vecina) activarCelda(f + df, c + dc, df !== 0 ? "v" : "h");
+    }
+}
+
+// al pulsar una pista de la lista, va a la primera casilla vacía de esa palabra
+function irAPalabra(i) {
+    const casillas = casillasDe(i);
+    const vacia = casillas.find(({ f, c }) => cruciCeldas[f][c].input.value === "") || casillas[0];
+    activarCelda(vacia.f, vacia.c, palabrasCrucigrama[i].dir);
+}
+
+function comprobarVictoria() {
+    if (cruciGanado) return;
+
+    const completo = cruciCeldas.every((fila) => fila.every((celda) => !celda || celda.input.value === celda.letra));
+    if (!completo) return;
+
+    cruciGanado = true;
+    cruciTablero.classList.add("completo");
+    cruciMensaje.textContent = "¡crucigrama completado! eres un crack 💚";
+    lanzarConfeti();
+}
+
+// si pulsas la pista de arriba, cambia entre horizontal y vertical (cuando la casilla tiene las dos)
+cruciPistaActual.addEventListener("click", () => {
+    if (!cruciActiva) return;
+
+    const { fila, col, dir } = cruciActiva;
+    const otra = dir === "h" ? "v" : "h";
+    if (cruciCeldas[fila][col].palabras[otra] !== null) activarCelda(fila, col, otra);
+});
+
+document.querySelector("#cruci-comprobar").addEventListener("click", () => {
+    let mal = 0;
+    let vacias = 0;
+
+    cruciCeldas.forEach((fila) => fila.forEach((celda) => {
+        if (!celda) return;
+
+        if (celda.input.value === "") {
+            vacias++;
+        } else if (celda.input.value !== celda.letra) {
+            mal++;
+            celda.caja.classList.add("mal");
+        }
+    }));
+
+    if (mal > 0) {
+        cruciMensaje.textContent = "hay " + mal + (mal === 1 ? " letra mal" : " letras mal") + ", te las he marcado en rojo";
+    } else if (vacias > 0) {
+        cruciMensaje.textContent = "todo lo que has puesto está bien, sigue 💪";
+    }
+});
+
+document.querySelector("#cruci-reiniciar").addEventListener("click", empezarCrucigrama);
+
+// botones del menú y del juego
+document.querySelector('[data-juego="crucigrama"]').addEventListener("click", () => {
+    juegosMenu.classList.add("oculta");
+    juegoCrucigrama.classList.remove("oculta");
+
+    // el tablero se monta solo la primera vez, así no pierdes lo que llevas si sales al menú
+    if (cruciCeldas.length === 0) empezarCrucigrama();
+});
+
+document.querySelector("#volver-menu-cruci").addEventListener("click", () => {
+    juegoCrucigrama.classList.add("oculta");
+    juegosMenu.classList.remove("oculta");
+});

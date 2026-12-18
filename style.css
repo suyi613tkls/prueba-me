@@ -479,6 +479,15 @@ body {
 
 .juego-emoji {
     font-size: 2.2rem;
+    width: 48px;
+    height: 48px;
+}
+
+.juego-emoji img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;   /* que no se deforme; usa "cover" si quieres que llene el cuadrado recortando */
+    display: block;
 }
 
 .juego-texto {
@@ -836,6 +845,140 @@ body {
     }
 }
 
+/* =========================================
+   el crucigrama
+   ========================================= */
+#juego-crucigrama {
+    text-align: center;
+}
+
+/* la pista de la palabra activa, si la pulsas cambia entre horizontal y vertical */
+.cruci-pista-actual {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 3em;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--crema-clara);
+    color: var(--verde-oscuro);
+    font-family: var(--fuente);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.cruci-tablero {
+    display: grid;            /* las columnas las pone el JS según lo ancho que sea */
+    gap: 3px;
+    max-width: 420px;
+    margin: 0 auto 12px;
+}
+
+.cruci-celda,
+.cruci-hueco {
+    position: relative;
+    aspect-ratio: 1;          /* todas cuadradas, y así los huecos también ocupan sitio */
+}
+
+.cruci-celda input {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    border: 2px solid var(--verde-oscuro);
+    border-radius: 6px;
+    background: var(--crema-clara);
+    color: var(--verde-oscuro);
+    font-family: var(--fuente);
+    font-size: 1.1rem;        /* mínimo 16px, si no el iPhone hace zoom al pulsar */
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    caret-color: transparent;
+    outline: none;
+}
+
+/* el numerito de la esquina */
+.cruci-num {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--verde-oscuro);
+    pointer-events: none;
+}
+
+/* la palabra que estás escribiendo, y dentro la casilla exacta */
+.cruci-celda.en-palabra input {
+    background: var(--menta);
+}
+
+.cruci-celda.activa input {
+    background: var(--verde-claro);
+    box-shadow: 0 0 0 3px var(--verde);
+}
+
+/* letra mal, la marca el botón de comprobar */
+.cruci-celda.mal input {
+    background: #ffb4b4;
+}
+
+/* cuando está completo */
+.cruci-tablero.completo input {
+    background: var(--menta);
+    border-color: var(--verde);
+}
+
+.cruci-botones {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cruci-mensaje {
+    min-height: 2.5em;
+    margin: 12px 0 0;
+    font-weight: 500;
+}
+
+/* las listas de pistas */
+.cruci-pistas {
+    margin-top: 8px;
+    text-align: left;
+}
+
+.cruci-pistas h4 {
+    margin: 12px 0 6px;
+}
+
+.cruci-pistas ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cruci-pistas li button {
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--verde-oscuro);
+    font-family: var(--fuente);
+    font-size: 0.9rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.cruci-pistas li.activa button {
+    background: var(--menta);
+}
 
 /* =========================================
    vista para pantalla móvil, lloro si no se ve bien jsjjsjsjsj

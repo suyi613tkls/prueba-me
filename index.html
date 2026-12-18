@@ -37,7 +37,7 @@
           <a href="#" id="link-entrar">
             <span>💚</span>
             Entrar
-            <p>botiquínn de energíaaaa, pulsa pulsaaaaaa yaaaa</p>
+            <p>botiquínn, pulsa pulsaa yaaaa</p>
           </a>
         </div>
 
@@ -47,7 +47,7 @@
       </div>
 
       <div class="botones">
-        <button class="boton" id="Abrir">ábrete sésamo</button>
+        <button class="boton" id="Abrir">otro botoncete</button>
         <button class="boton" id="Cerrar">no, cerrar no quieres cerrarla</button>
       </div>
     </section>
@@ -68,7 +68,7 @@
           <div class="bateria-punta"></div>
           <span class="bateria-texto" id="bateria-texto">0%</span>
         </div>
-        <p class="bateria-mensaje" id="bateria-mensaje">visita los botecitos para que se vaya recargando tu bateríaaaa</p>
+        <p class="bateria-mensaje" id="bateria-mensaje">vete entrando en los botecitos y verás q funcionan</p>
       </header>
 
       <!-- inicio principio -->
@@ -124,7 +124,7 @@
               <span class="etiqueta">
                 <span class="tarjeta-emoji"><span><img src="cora-rosa-g.png" alt="Corazón" style="width: 1em; height: 1em; vertical-align: middle;"></span></span>
                 <span class="tarjeta-titulo">Carrusel</span>
-                <span class="tarjeta-sub">fototoooootaaaasssss lindas nuestras</span>
+                <span class="tarjeta-sub">fototoootaaaasss lindas nuestras</span>
               </span>
             </span>
           </button>
@@ -135,13 +135,21 @@
       <main class="vista" id="vista-juegos">
         <!-- el menú con la lista de juegos -->
         <div id="juegos-menu">
-          <h3 class="juegos-titulo">Minijuegos 🎮</h3>
+          <h3 class="juegos-titulo">por si estás aburrido</h3>
 
           <button class="juego-boton" data-juego="parejas">
-            <span class="juego-emoji">🃏</span>
+            <span class="juego-emoji"><img src="gatote-lenguita.png" alt="Parejas"></span>
             <span class="juego-texto">
               <strong>Parejas</strong>
-              <small>encuentra las fototas iguales</small>
+              <small>lo mejor son las imágenes</small>
+            </span>
+          </button>
+
+          <button class="juego-boton" data-juego="crucigrama">
+            <span class="juego-emoji"><img src="perro-lenguita.png" alt="Crucigrama"></span>
+            <span class="juego-texto">
+              <strong>Crucigrama</strong>
+              <small>fácil yo creo eh</small>
             </span>
           </button>
 
@@ -162,6 +170,25 @@
           <p class="parejas-mensaje" id="parejas-mensaje"></p>
           <button class="boton" id="parejas-reiniciar">Jugar otra vez</button>
         </div>
+
+        <!-- el crucigrama, empieza oculto -->
+        <div id="juego-crucigrama" class="oculta">
+          <button class="volver" id="volver-menu-cruci">← Volver</button>
+          <button class="cruci-pista-actual" id="cruci-pista-actual"></button>
+          <div class="cruci-tablero" id="cruci-tablero"></div>
+          <div class="cruci-botones">
+            <button class="boton" id="cruci-comprobar">Comprobar</button>
+            <button class="boton" id="cruci-reiniciar">Empezar de nuevo</button>
+          </div>
+          <p class="cruci-mensaje" id="cruci-mensaje"></p>
+          <div class="cruci-pistas">
+            <h4>Horizontales ➡️</h4>
+            <ol id="cruci-pistas-h"></ol>
+            <h4>Verticales ⬇️</h4>
+            <ol id="cruci-pistas-v"></ol>
+          </div>
+        </div>
+
       </main>
 
       <!-- sorpresa, distinta cada vez que entre -->
