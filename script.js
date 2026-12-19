@@ -168,7 +168,7 @@ const modalCerrar = document.querySelector("#modal-cerrar");
 
 // las fotos del carrusel, salen en este orden
 const fotosCarrusel = [];
-for (let i = 1; i <= 28; i++) {
+for (let i = 1; i <= 27; i++) {
     fotosCarrusel.push("fotos-carrusel/" + i + ".JPEG");
 }
 
@@ -796,5 +796,109 @@ document.querySelector('[data-juego="crucigrama"]').addEventListener("click", ()
 
 document.querySelector("#volver-menu-cruci").addEventListener("click", () => {
     juegoCrucigrama.classList.add("oculta");
+    juegosMenu.classList.remove("oculta");
+});
+
+/* =========================================
+   el puzzle, el tercer minijuego
+   ========================================= */
+// la foto del puzzle (cuadrada mejor) y cuántas piezas por lado (3 = 3x3 = 9 piezas, 4 = 16 piezas)
+const fotoPuzzle = "puzzle.jpeg";
+const ladoPuzzle = 4;
+
+const juegoPuzzle = document.querySelector("#juego-puzzle");
+const puzzleTablero = document.querySelector("#puzzle-tablero");
+const puzzleInfo = document.querySelector("#puzzle-info");
+const puzzleMensaje = document.querySelector("#puzzle-mensaje");
+
+let puzzleOrden = [];        // puzzleOrden[sitio] = qué pieza hay en ese sitio (0 es la de arriba a la izquierda)
+let puzzleElegida = null;    // el sitio de la pieza que has tocado primero
+let puzzleMovimientos = 0;
+let puzzleGanado = false;
+
+function empezarPuzzle() {
+    const total = ladoPuzzle * ladoPuzzle;
+    const ordenado = Array.from({ length: total }, (_, i) => i);
+
+    // mezclo, y repito si por casualidad sale ya resuelto
+    do {
+        puzzleOrden = barajar(ordenado);
+    } while (puzzleOrden.every((pieza, sitio) => pieza === sitio));
+
+    puzzleElegida = null;
+    puzzleMovimientos = 0;
+    puzzleGanado = false;
+    puzzleTablero.classList.remove("completo");
+    puzzleTablero.style.gridTemplateColumns = "repeat(" + ladoPuzzle + ", 1fr)";
+    puzzleMensaje.textContent = "";
+    puzzleInfo.textContent = "toca una pieza y luego otra para cambiarlas de sitio";
+    dibujarPuzzle();
+}
+
+// dibuja todas las piezas según el orden actual
+function dibujarPuzzle() {
+    puzzleTablero.innerHTML = "";
+
+    puzzleOrden.forEach((pieza, sitio) => {
+        // de la pieza saco en qué fila y columna de la foto estaba, y de ahí qué trocito de la foto enseño
+        const fila = Math.floor(pieza / ladoPuzzle);
+        const col = pieza % ladoPuzzle;
+
+        const boton = document.createElement("button");
+        boton.classList.add("puzzle-pieza");
+        if (sitio === puzzleElegida) boton.classList.add("elegida");
+        boton.style.backgroundImage = "url('" + fotoPuzzle + "')";
+        boton.style.backgroundSize = ladoPuzzle * 100 + "% " + ladoPuzzle * 100 + "%";
+        boton.style.backgroundPosition = (col / (ladoPuzzle - 1)) * 100 + "% " + (fila / (ladoPuzzle - 1)) * 100 + "%";
+        boton.setAttribute("aria-label", "Pieza en el sitio " + (sitio + 1));
+
+        boton.addEventListener("click", () => tocarPieza(sitio));
+        puzzleTablero.appendChild(boton);
+    });
+}
+
+function tocarPieza(sitio) {
+    if (puzzleGanado) return;
+
+    // primera pieza: la marco. Si vuelvo a tocar la misma, la desmarco
+    if (puzzleElegida === null) {
+        puzzleElegida = sitio;
+    } else if (puzzleElegida === sitio) {
+        puzzleElegida = null;
+    } else {
+        // segunda pieza: intercambio las dos
+        [puzzleOrden[puzzleElegida], puzzleOrden[sitio]] = [puzzleOrden[sitio], puzzleOrden[puzzleElegida]];
+        puzzleElegida = null;
+        puzzleMovimientos++;
+        puzzleInfo.textContent = "movimientos: " + puzzleMovimientos;
+    }
+
+    dibujarPuzzle();
+    comprobarPuzzle();
+}
+
+function comprobarPuzzle() {
+    // está resuelto cuando cada pieza está en su sitio
+    if (!puzzleOrden.every((pieza, sitio) => pieza === sitio)) return;
+
+    puzzleGanado = true;
+    puzzleTablero.classList.add("completo");
+    puzzleMensaje.textContent = "¡puzzle resuelto en " + puzzleMovimientos + " movimientos! 💚";
+    lanzarConfeti();
+}
+
+document.querySelector("#puzzle-mezclar").addEventListener("click", empezarPuzzle);
+
+// botones del menú y del juego
+document.querySelector('[data-juego="puzzle"]').addEventListener("click", () => {
+    juegosMenu.classList.add("oculta");
+    juegoPuzzle.classList.remove("oculta");
+
+    // se mezcla solo la primera vez, así no pierdes lo que llevas si sales al menú
+    if (puzzleOrden.length === 0) empezarPuzzle();
+});
+
+document.querySelector("#volver-menu-puzzle").addEventListener("click", () => {
+    juegoPuzzle.classList.add("oculta");
     juegosMenu.classList.remove("oculta");
 });

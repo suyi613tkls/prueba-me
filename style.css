@@ -981,6 +981,63 @@ body {
 }
 
 /* =========================================
+   el puzzle
+   ========================================= */
+#juego-puzzle {
+    text-align: center;
+}
+
+.puzzle-info {
+    margin: 10px 0;
+    font-weight: 500;
+}
+
+.puzzle-tablero {
+    display: grid;            /* las columnas las pone el JS según las piezas por lado */
+    gap: 3px;
+    max-width: 420px;
+    margin: 0 auto 12px;
+}
+
+.puzzle-pieza {
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid var(--verde-oscuro);
+    border-radius: 6px;
+    background-color: var(--crema-clara);
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+/* la pieza que has tocado primero */
+.puzzle-pieza.elegida {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 4px var(--verde-claro);
+}
+
+/* cuando está resuelto se pegan las piezas y se ve la foto entera */
+.puzzle-tablero.completo {
+    gap: 0;
+}
+
+.puzzle-tablero.completo .puzzle-pieza {
+    border-color: transparent;
+    border-radius: 0;
+    cursor: default;
+}
+
+.puzzle-botones {
+    display: flex;
+    justify-content: center;
+}
+
+.puzzle-mensaje {
+    min-height: 2.5em;
+    margin: 12px 0 0;
+    font-weight: 500;
+}
+
+/* =========================================
    vista para pantalla móvil, lloro si no se ve bien jsjjsjsjsj
    ========================================= */
 @media (max-width: 768px) {

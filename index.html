@@ -153,6 +153,14 @@
             </span>
           </button>
 
+          <button class="juego-boton" data-juego="puzzle">
+            <span class="juego-emoji"><img src="puzzle.jpeg" alt="Puzzle"></span>
+            <span class="juego-texto">
+              <strong>Puzzle</strong>
+              <small>ordena la foto, toca dos piezas para cambiarlas</small>
+            </span>
+          </button>
+
           <div class="juego-boton juego-bloqueado">
             <span class="juego-emoji">🔒</span>
             <span class="juego-texto">
@@ -187,6 +195,17 @@
             <h4>Verticales ⬇️</h4>
             <ol id="cruci-pistas-v"></ol>
           </div>
+        </div>
+
+        <!-- el puzzle, empieza oculto -->
+        <div id="juego-puzzle" class="oculta">
+          <button class="volver" id="volver-menu-puzzle">← Volver</button>
+          <p class="puzzle-info" id="puzzle-info">toca una pieza y luego otra para cambiarlas de sitio</p>
+          <div class="puzzle-tablero" id="puzzle-tablero"></div>
+          <div class="puzzle-botones">
+            <button class="boton" id="puzzle-mezclar">Mezclar de nuevo</button>
+          </div>
+          <p class="puzzle-mensaje" id="puzzle-mensaje"></p>
         </div>
 
       </main>
