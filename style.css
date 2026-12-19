@@ -1002,9 +1002,11 @@ body {
 .puzzle-pieza {
     aspect-ratio: 1;
     padding: 0;
-    border: 2px solid var(--verde-oscuro);
+    border: none;                       /* sin borde, así la foto encaja exacta */
     border-radius: 6px;
     background-color: var(--crema-clara);
+    background-repeat: no-repeat;       /* que no se repita el trozo de foto */
+    box-shadow: inset 0 0 0 2px var(--verde-oscuro);   /* el marco, pintado por dentro */
     cursor: pointer;
     transition: transform 0.15s;
 }
@@ -1012,7 +1014,7 @@ body {
 /* la pieza que has tocado primero */
 .puzzle-pieza.elegida {
     transform: scale(0.92);
-    box-shadow: 0 0 0 4px var(--verde-claro);
+    box-shadow: inset 0 0 0 2px var(--verde-oscuro), 0 0 0 4px var(--verde-claro);
 }
 
 /* cuando está resuelto se pegan las piezas y se ve la foto entera */
@@ -1021,7 +1023,7 @@ body {
 }
 
 .puzzle-tablero.completo .puzzle-pieza {
-    border-color: transparent;
+    box-shadow: none;                   /* al resolverlo desaparece el marco */
     border-radius: 0;
     cursor: default;
 }
