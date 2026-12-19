@@ -509,14 +509,14 @@ document.querySelector("#parejas-reiniciar").addEventListener("click", empezarPa
 // cada palabra lleva: dónde empieza (fila y col, contando desde 0), hacia dónde va (h = horizontal, v = vertical) y su pista
 // ojo, van en mayúsculas, sin tildes y sin ñ, y si cambias una palabra hay que recolocar todas para que se sigan cruzando
 const palabrasCrucigrama = [
-    { palabra: "SUYI",     fila: 0, col: 0, dir: "h", pista: "la que ha hecho esta página 😙" },
-    { palabra: "SOBRE",    fila: 0, col: 0, dir: "v", pista: "se abre al entrar a la página ✉️" },
-    { palabra: "CORAZON",  fila: 0, col: 8, dir: "v", pista: "late dentro del sobre 💚" },
-    { palabra: "CANCION",  fila: 1, col: 6, dir: "v", pista: "la que suena en uno de los botecitos 🎵" },
-    { palabra: "BATERIA",  fila: 2, col: 0, dir: "h", pista: "se va cargando al abrir los botecitos 🔋" },
-    { palabra: "REMEDIO",  fila: 2, col: 4, dir: "v", pista: "lo que te doy cuando no estoy cerca" },
-    { palabra: "BOTECITO", fila: 5, col: 1, dir: "h", pista: "el frasquito donde viven los remedios" },
-    { palabra: "AUDIO",    fila: 8, col: 0, dir: "h", pista: "el que tiene mucho potencial 🔊" },
+    { palabra: "TODOCONTIGO", fila: 7,  col: 0,  dir: "h", pista: "canción que te dedicaría siempre (ya lo he hecho)" },
+    { palabra: "GABRIELITO",  fila: 0,  col: 8,  dir: "v", pista: "mi vida no sería TAN chuli piruli sin... (así cursi)" },
+    { palabra: "MELOCOTON",   fila: 2,  col: 10, dir: "v", pista: "mi gatote preferido (no se lo digas a los demás q se enfadan)" },
+    { palabra: "VEINTIDOS",   fila: 0,  col: 1,  dir: "v", pista: "nuestro numerito (porque el destino sabía cosas)" },
+    { palabra: "PRINCESO",    fila: 3,  col: 4,  dir: "v", pista: "lo que eres tú para mí (mi...?)" },
+    { palabra: "ESTRELLAS",   fila: 1,  col: 1,  dir: "h", pista: "algo que quiero hacer contigo y tiene que ver con el cielo y la noche" },
+    { palabra: "PLAYA",       fila: 0,  col: 6,  dir: "v", pista: "lugar donde quedamos por primera vez" },
+    { palabra: "OJOS",        fila: 10, col: 4,  dir: "h", pista: "estoy obsesionada con tus... (en verdad con todo pero bue)" },
 ];
 
 const juegoCrucigrama = document.querySelector("#juego-crucigrama");
