@@ -16,6 +16,10 @@
 body {
     font-family: var(--fuente);
     background-color: var(--lila);
+    background-image: url("fondo-spidey.png");   /* la ruta a tu imagen */
+    background-size: cover;                     /* que cubra toda la pantalla sin deformarse */
+    background-position: center;
+    background-attachment: fixed;
     margin: 0;
 }
 
