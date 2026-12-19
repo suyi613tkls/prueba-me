@@ -101,6 +101,7 @@ const bateriaMensaje = document.querySelector("#bateria-mensaje");
 
 const remediosAbiertos = new Set();   // un Set no repite elementos
 let confetiLanzado = false;           // para que el confeti salga una sola vez
+let selloPendiente = false;          // true si la batería ya está al 100% pero aún no se ha enseñado el sello
 const totalRemedios = document.querySelectorAll(".tarjeta").length;
 
 // mensajito que sale según va abriendo remedios
@@ -120,13 +121,31 @@ function actualizarBateria() {
     bateriaTexto.textContent = porcentaje + "%";
     bateriaMensaje.textContent = mensajesBateria[remediosAbiertos.size];
 
-    // si ya están todos abiertos, confeti (solo la primera vez)
+        // si ya están todos abiertos, sello de batería al 100% (solo la primera vez)
     if (remediosAbiertos.size === totalRemedios && !confetiLanzado) {
         confetiLanzado = true;
-        lanzarConfeti();
+        selloPendiente = true;
+
+        // si hay una ventana abierta espero a que se cierre, y si no, lo enseño ya
+        if (modal.classList.contains("oculta")) soltarSello();
     }
 }
 
+function soltarSello() {
+    selloPendiente = false;
+    lanzarSello();
+}
+
+// el mensaje grande y en diagonal que sale al llegar al 100%
+function lanzarSello() {
+    const sello = document.createElement("div");
+    sello.classList.add("sello");
+    sello.textContent = "BATERÍA AL 100%";
+    document.body.appendChild(sello);
+
+    // al terminar la animación lo borro
+    sello.addEventListener("animationend", () => sello.remove());
+}
 
 /* =========================================
    confeti cuando la batería llega al 100%
@@ -223,7 +242,7 @@ const contenidos = {
             <button class="carrusel-flecha carrusel-next" id="carrusel-next" aria-label="Foto siguiente">›</button>
         </div>
         <div class="carrusel-contador" id="carrusel-contador"></div>
-        <p class="carrusel-ayuda">toca la foto del medio 💚</p>
+        <p class="carrusel-ayuda">volumen a tope y pulsa en la foto jees</p>
     `,
 };
 
@@ -238,6 +257,9 @@ function abrirModal(nombre) {
 function cerrarModal() {
     modal.classList.add("oculta");
     modalContenido.innerHTML = "";
+
+    // si la batería llegó al 100% con la ventana abierta, el sello sale ahora (un momentito después de cerrar)
+    if (selloPendiente) setTimeout(soltarSello, 300);
 }
 
 modalCerrar.addEventListener("click", cerrarModal);
@@ -275,6 +297,8 @@ document.querySelectorAll(".tarjeta").forEach((tarjeta) => {
    el carrusel de fotos, vive dentro de la ventana modal
    ========================================= */
 let carruselPos = 0;   // en qué foto está ahora
+// el ruidito que suena al tocar la foto del medio (pon aquí el nombre de tu archivo de sonido)
+const sonidoCarrusel = new Audio("audio-hola.m4a");
 
 // mueve el carrusel a la foto número i (si te pasas por un lado, vuelve por el otro)
 function carruselIrA(i, conCorazones = true) {
@@ -366,7 +390,10 @@ function iniciarCarrusel() {
         const x = (e.clientX - caja.left) / caja.width;    // 0 = borde izquierdo, 1 = borde derecho
         if (x < 0.25) carruselIrA(carruselPos - 1);
         else if (x > 0.75) carruselIrA(carruselPos + 1);
-        else lanzarCorazones(10);
+        else {
+            sonidoCarrusel.currentTime = 0;   // si ya estaba sonando, empieza otra vez desde el principio
+            sonidoCarrusel.play();
+        }
     });
 
     ventana.addEventListener("pointercancel", () => {

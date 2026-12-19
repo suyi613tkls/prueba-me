@@ -16,8 +16,10 @@
 body {
     font-family: var(--fuente);
     background-color: var(--lila);
-    background-image: url("fondo-spideyy.png");   /* la ruta a tu imagen */
-    background-size: cover;                     /* que cubra toda la pantalla sin deformarse */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)),   /* la máscara blanca */
+        url("fondo-spidey.png");    /* tu foto */
+    background-size: cover;         /* que cubra toda la pantalla sin deformarse */
     background-position: center;
     background-attachment: fixed;
     margin: 0;
@@ -1047,6 +1049,38 @@ body {
     min-height: 2.5em;
     margin: 12px 0 0;
     font-weight: 500;
+}
+
+/* =========================================
+   el sello de batería al 100%
+   ========================================= */
+.sello {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1000;
+    width: max-content;
+    max-width: 90vw;
+    padding: 10px 28px;
+    border: 6px solid var(--verde-oscuro);
+    border-radius: 14px;
+    background: var(--crema-clara);
+    color: var(--verde-oscuro);
+    font-size: clamp(2rem, 9vw, 4.5rem);
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.1;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    pointer-events: none;              /* no tapa los botones de debajo */
+    animation: sello 3.2s ease forwards;
+}
+
+/* entra grande y girado, se planta en diagonal, se queda un rato y se va */
+@keyframes sello {
+    0%   { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(3); }
+    15%  { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+    80%  { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
 }
 
 /* =========================================
