@@ -603,6 +603,17 @@ function empezarCrucigrama() {
             input.addEventListener("input", () => alEscribir(f, c));
             input.addEventListener("keydown", (e) => alPulsarTecla(e, f, c));
 
+            // si pulsas una casilla que ya estaba activa, cambia entre horizontal y vertical
+            let eraActiva = false;
+            input.addEventListener("pointerdown", () => {
+                eraActiva = document.activeElement === input && cruciActiva && cruciActiva.fila === f && cruciActiva.col === c;
+            });
+            input.addEventListener("click", () => {
+                if (!eraActiva) return;
+                const otra = cruciActiva.dir === "h" ? "v" : "h";
+                if (celda.palabras[otra] !== null) activarCelda(f, c, otra);
+            });
+
             celda.caja = caja;
             celda.input = input;
             caja.appendChild(input);
@@ -706,10 +717,16 @@ function alEscribir(f, c) {
         .slice(-1);
 
     celda.input.value = letra;
-    celda.caja.classList.remove("mal");
+    celda.caja.classList.remove("mal", "bien");
+
+    // si ya estaba completado y cambias una letra, se vuelve a poder comprobar
+    if (cruciGanado) {
+        cruciGanado = false;
+        cruciTablero.classList.remove("completo");
+        cruciMensaje.textContent = "";
+    }
 
     if (letra) moverEnPalabra(1);
-    comprobarVictoria();
 }
 
 function alPulsarTecla(e, f, c) {
@@ -721,7 +738,7 @@ function alPulsarTecla(e, f, c) {
         if (moverEnPalabra(-1)) {
             const anterior = cruciCeldas[cruciActiva.fila][cruciActiva.col];
             anterior.input.value = "";
-            anterior.caja.classList.remove("mal");
+            anterior.caja.classList.remove("mal", "bien");
         }
     } else if (e.key.startsWith("Arrow")) {
         // con las flechas del teclado te mueves de casilla en casilla
@@ -740,18 +757,6 @@ function irAPalabra(i) {
     activarCelda(vacia.f, vacia.c, palabrasCrucigrama[i].dir);
 }
 
-function comprobarVictoria() {
-    if (cruciGanado) return;
-
-    const completo = cruciCeldas.every((fila) => fila.every((celda) => !celda || celda.input.value === celda.letra));
-    if (!completo) return;
-
-    cruciGanado = true;
-    cruciTablero.classList.add("completo");
-    cruciMensaje.textContent = "¡crucigrama completado! eres un crack 💚";
-    lanzarConfeti();
-}
-
 // si pulsas la pista de arriba, cambia entre horizontal y vertical (cuando la casilla tiene las dos)
 cruciPistaActual.addEventListener("click", () => {
     if (!cruciActiva) return;
@@ -762,24 +767,39 @@ cruciPistaActual.addEventListener("click", () => {
 });
 
 document.querySelector("#cruci-comprobar").addEventListener("click", () => {
+    let bien = 0;
     let mal = 0;
     let vacias = 0;
 
     cruciCeldas.forEach((fila) => fila.forEach((celda) => {
         if (!celda) return;
 
+        // primero quito lo de antes, y luego marco cada casilla: verde si está bien, rojo si está mal
+        celda.caja.classList.remove("bien", "mal");
+
         if (celda.input.value === "") {
             vacias++;
-        } else if (celda.input.value !== celda.letra) {
+        } else if (celda.input.value === celda.letra) {
+            bien++;
+            celda.caja.classList.add("bien");
+        } else {
             mal++;
             celda.caja.classList.add("mal");
         }
     }));
 
-    if (mal > 0) {
-        cruciMensaje.textContent = "hay " + mal + (mal === 1 ? " letra mal" : " letras mal") + ", te las he marcado en rojo";
+    if (bien + mal === 0) {
+        cruciMensaje.textContent = "no hay nada escrito todavía 😅";
+    } else if (mal > 0) {
+        cruciMensaje.textContent = "hay " + mal + (mal === 1 ? " letra mal" : " letras mal") + " (en rojo), las buenas están en verde";
     } else if (vacias > 0) {
         cruciMensaje.textContent = "todo lo que has puesto está bien, sigue 💪";
+    } else if (!cruciGanado) {
+        // todo lleno y todo bien: ganas (el confeti sale una sola vez)
+        cruciGanado = true;
+        cruciTablero.classList.add("completo");
+        cruciMensaje.textContent = "¡crucigrama completado! eres un crack 💚";
+        lanzarConfeti();
     }
 });
 

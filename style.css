@@ -928,6 +928,12 @@ body {
     background: #ffb4b4;
 }
 
+/* letra bien, también la marca el botón de comprobar */
+.cruci-celda.bien input {
+    background: var(--verde);
+    color: white;
+}
+
 /* cuando está completo */
 .cruci-tablero.completo input {
     background: var(--menta);
